@@ -185,6 +185,19 @@ execute 'update-repositories' do
   action :run
 end
 
+# Fresh instances start from the AMI with whatever system packages it shipped (python3.12,
+# jq, openssl, kernel...), which Inspector flags. Bring them up to date once, before
+# Apache/PHP are installed. The guard skips instances that already run Apache, so a deploy
+# or configure run on a live instance never upgrades packages under production traffic.
+execute 'system-upgrade' do
+  command 'apt-get upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold'
+  environment('DEBIAN_FRONTEND' => 'noninteractive')
+  user 'root'
+  timeout 1800
+  not_if 'dpkg -s apache2 >/dev/null 2>&1'
+  action :run
+end
+
 include_recipe 'apache2::mod_php'
 include_recipe 'apache2::mod_ssl'
 include_recipe 'apache2::mod_expires'
