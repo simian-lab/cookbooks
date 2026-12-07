@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.7.0] - 2026-12-07
+
+- `wordpress` lee desde Parameter Store el parámetro opcional `UEC_MARKDOWN_WEBHOOK_TOKEN` (igual que `UEC_CACHE_INVALIDATOR_TOKEN`) y lo agrega a la configuración de la instancia. Si el parámetro no existe, no pasa nada.
+
 ## [5.6.0] - 2026-12-07
 
 - `wordpress` actualiza PHP de `8.3` a `8.4` (paquetes `php8.4-*` y `libapache2-mod-php8.4` de sury.org). Verificado en una instancia: CLI 8.4.28 con OPcache, Apache con `php_module` cargando 8.4 y extensiones bcmath, gd, mbstring, memcached, mysqli y zip.
