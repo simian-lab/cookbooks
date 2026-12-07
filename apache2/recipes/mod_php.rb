@@ -32,7 +32,7 @@ when 'debian'
   elsif node['platform'] == 'debian' && node['platform_version'].to_f < 9
     package 'libapache2-mod-php5'
   else
-    package 'libapache2-mod-php8.3'
+    package "libapache2-mod-php#{node['apache']['mod_php']['version']}"
   end
 when 'arch'
   package 'php-apache' do
@@ -73,11 +73,11 @@ end unless node['apache']['mod_php']['install_method'] == 'source'
 case node['platform_family']
 when 'debian'
   # on debian plaform_family php creates newly named incompatible config
-  file "#{node['apache']['dir']}/mods-available/php8.3.conf" do
+  file "#{node['apache']['dir']}/mods-available/php#{node['apache']['mod_php']['version']}.conf" do
     content '# conf is under mods-available/php.conf - apache2 cookbook\n'
   end
 
-  file "#{node['apache']['dir']}/mods-available/php8.3.load" do
+  file "#{node['apache']['dir']}/mods-available/php#{node['apache']['mod_php']['version']}.load" do
     content '# conf is under mods-available/php.load - apache2 cookbook\n'
   end
 when 'rhel', 'fedora', 'suse'
@@ -86,13 +86,18 @@ when 'rhel', 'fedora', 'suse'
   end
 end
 
-template "#{node['apache']['dir']}/mods-available/php8.3.conf" do
+template "#{node['apache']['dir']}/mods-available/php#{node['apache']['mod_php']['version']}.conf" do
   source 'mods/php.conf.erb'
   mode '0644'
   notifies :reload, 'service[apache2]', :delayed
 end
 
+mod_php_so = node['apache']['mod_php']['so_filename']
+if node['platform'] == 'ubuntu' && node['platform_version'].to_f >= 16.04
+  mod_php_so = "libphp#{node['apache']['mod_php']['version']}.so"
+end
+
 apache_module node['apache']['mod_php']['module_name'] do
   conf false
-  filename node['apache']['mod_php']['so_filename']
+  filename mod_php_so
 end
