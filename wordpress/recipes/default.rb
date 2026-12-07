@@ -173,6 +173,14 @@ aws_ssm_parameter_store 'getUecCacheInvalidatorToken' do
   action :get
 end
 
+aws_ssm_parameter_store 'getUecMarkdownWebhookToken' do
+  path "/ApplyChefRecipes-Preset/#{component_name}/UEC_MARKDOWN_WEBHOOK_TOKEN"
+  return_key 'UEC_MARKDOWN_WEBHOOK_TOKEN'
+  with_decryption true
+  ignore_failure true
+  action :get
+end
+
 ruby_block "define-app" do
   block do
     app = {
@@ -192,6 +200,9 @@ ruby_block "define-app" do
     # Optional parameter: only exported when it exists in Parameter Store
     uec_token = node.run_state['UEC_CACHE_INVALIDATOR_TOKEN'].to_s.strip
     app['environment']['UEC_CACHE_INVALIDATOR_TOKEN'] = uec_token unless uec_token.empty?
+
+    uec_markdown_token = node.run_state['UEC_MARKDOWN_WEBHOOK_TOKEN'].to_s.strip
+    app['environment']['UEC_MARKDOWN_WEBHOOK_TOKEN'] = uec_markdown_token unless uec_markdown_token.empty?
   end
 end
 

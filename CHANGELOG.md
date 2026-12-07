@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.6.0] - 2026-12-07
+
+- `wordpress` actualiza PHP de `8.3` a `8.4` (paquetes `php8.4-*` y `libapache2-mod-php8.4` de sury.org). Verificado en una instancia: CLI 8.4.28 con OPcache, Apache con `php_module` cargando 8.4 y extensiones bcmath, gd, mbstring, memcached, mysqli y zip.
+- `apache2` permite elegir la versión de `mod_php` con el atributo `node['apache']['mod_php']['version']` (por defecto `8.3`, así que `buddypress` sigue en 8.3). La receta `wordpress` lo fija en `8.4`.
+- `wordpress` solo avisa de la versión mínima parchada de PHP2Shell para las ramas que la conocen (8.3 → `8.3.36`); para 8.4 el aviso queda desactivado hasta definir el mínimo.
+- Las instancias existentes no se limpian de `libapache2-mod-php8.3`: el cambio se aplica al reemplazar las instancias, no ejecutando Chef sobre las actuales.
+
 ## [5.5.0] - 2026-11-27
 
 - `wordpress` lee desde Parameter Store el parámetro opcional `UEC_CACHE_INVALIDATOR_TOKEN` (igual que `RD_STATION_API_KEY`) y lo agrega a la configuración de la instancia. Si el parámetro no existe, no pasa nada.
