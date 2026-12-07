@@ -17,6 +17,9 @@
 # limitations under the License.
 
 default['apache']['mod_php']['install_method'] = 'package'
+# PHP version of libapache2-mod-php (Ubuntu >= 16.04). Wrapper cookbooks may override it
+# (recipes/mod_php.rb derives the .so name from it).
+default['apache']['mod_php']['version'] = '8.3'
 default['apache']['mod_php']['module_name'] = 'php5'
 default['apache']['mod_php']['so_filename'] = 'libphp5.so'
 default['apache']['mod_php']['so_filename'] = 'mod_php5.so' if node['platform_family'] == 'suse'

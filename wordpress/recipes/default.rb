@@ -248,6 +248,8 @@ package 'apache2' do
   action :install
 end
 
+php_version = '8.4'
+node.default['apache']['mod_php']['version'] = php_version
 include_recipe 'apache2::mod_php'
 include_recipe 'apache2::mod_ssl'
 include_recipe 'apache2::mod_expires'
@@ -258,8 +260,6 @@ log 'debug' do
   message 'Simian-debug: Install PHP'
   level :info
 end
-
-php_version = '8.3'
 
 package 'Install PHP' do
   package_name "php#{php_version}"
@@ -315,11 +315,13 @@ package 'Install PHP BCmath extension' do
 end
 
 # PHP2Shell (CVE-2026-109618 / CVE-2026-109619)
-php_patched_version = '8.3.36'
+# Minimum patched build per PHP branch; the check is skipped for branches not listed.
+php_patched_versions = { '8.3' => '8.3.36' }
+php_patched_version = php_patched_versions[php_version]
 
-# 1. Install every package built from the php8.3 source in a single apt transaction,
-#    since they depend on the exact same php8.3-common version. New instances get the
-#    current sury.org build (>= 8.3.36); Chef no longer upgrades PHP on later runs.
+# 1. Install every package built from the php8.x source in a single apt transaction,
+#    since they depend on the exact same php8.x-common version. New instances get the
+#    current sury.org build (>= the patched build); Chef no longer upgrades PHP on later runs.
 package 'Install PHP packages' do
   package_name %W[
     php#{php_version} php#{php_version}-common php#{php_version}-cli
@@ -344,7 +346,7 @@ end
 ruby_block 'php2shell-version-check' do
   block do
     installed = shell_out("dpkg-query -W -f='${Version}' libapache2-mod-php#{php_version}").stdout.split('-').first.to_s
-    if installed.empty? || Gem::Version.new(installed) < Gem::Version.new(php_patched_version)
+    if php_patched_version && (installed.empty? || Gem::Version.new(installed) < Gem::Version.new(php_patched_version))
       Chef::Log.warn("PHP2Shell: libapache2-mod-php#{php_version} #{installed} is vulnerable, needs >= #{php_patched_version}")
     end
   end
