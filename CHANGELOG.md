@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.8.0] - 2026-12-15
+
+- `buddypress` actualiza PHP de `8.3` a `8.4` (paquetes `php8.4-*` y `libapache2-mod-php8.4` de sury.org), igual que `wordpress` en 5.6.0. La receta fija `node['apache']['mod_php']['version']` en `8.4` para que Apache cargue `libphp8.4.so`.
+- `buddypress` instala además `php8.4-imagick` y `php8.4-intl`; hay que confirmar que sury los publique para 8.4 en jammy antes de desplegar.
+- Igual que en `wordpress`, el aviso de versión mínima parchada de PHP2Shell queda desactivado para 8.4 hasta definir el mínimo, y las instancias existentes no se limpian de `libapache2-mod-php8.3` (hay que reemplazarlas).
+
 ## [5.7.0] - 2026-12-07
 
 - `wordpress` lee desde Parameter Store el parámetro opcional `UEC_MARKDOWN_WEBHOOK_TOKEN` (igual que `UEC_CACHE_INVALIDATOR_TOKEN`) y lo agrega a la configuración de la instancia. Si el parámetro no existe, no pasa nada.
